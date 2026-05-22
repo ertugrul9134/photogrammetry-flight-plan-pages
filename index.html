@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sayısal Uçuş Planı — Walkthrough — ERTUĞRUL KULAK</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<style>
+/* ─────────────────────────────────────────────────────────────────
+   MATLAB-documentation / academic paper aesthetic.
+   No glow, no halo, no vibrant fills. Solid colours, hairline rules,
+   serif body, sans-serif headers, monospace for math and data.
+   ───────────────────────────────────────────────────────────────── */
+
+:root{
+  --ink:#111111;
+  --ink-2:#333333;
+  --ink-3:#5a5a5a;
+  --rule:#bdbdbd;
+  --rule-2:#dcdcdc;
+  --bg:#ffffff;
+  --bg-soft:#f4f4f4;
+  --bg-grid:#fafafa;
+  --accent:#a51c30;       /* deep academic crimson, used sparingly */
+  --code-bg:#f5f5f3;
+  --tbl-zebra:#f7f7f5;
+  --link:#1a3e72;          /* MATLAB-blue */
+  --strip:#a51c30;
+  --station:#111111;
+  --paftaFill:#fcfcf8;
+  --paftaStroke:#9c9c9c;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+body{
+  font-family:"Charter","Cambria","Georgia","Times New Roman",serif;
+  font-size:14.5px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+
+.wrap{max-width:960px;margin:0 auto;padding:48px 56px 96px;}
+
+/* ── document header ─────────────────────────────────────────────── */
+.docheader{
+  border-bottom:2px solid var(--ink);
+  padding-bottom:16px;
+  margin-bottom:28px;
+}
+.docheader .insti{
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-size:11.5px;letter-spacing:0.06em;
+  color:var(--ink-3);text-transform:uppercase;
+}
+.docheader h1{
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-weight:600;
+  font-size:24px;
+  margin:6px 0 2px;
+  color:var(--ink);
+  letter-spacing:-0.005em;
+}
+.docheader .sub{
+  font-style:italic;color:var(--ink-2);font-size:14px;
+}
+.docheader .meta{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px 24px;
+  margin-top:18px;font-size:13px;
+}
+.docheader .meta .k{color:var(--ink-3);font-family:"Helvetica Neue","Arial",sans-serif;
+  font-size:11px;letter-spacing:0.06em;text-transform:uppercase;}
+.docheader .meta .v{font-family:"Source Code Pro","Consolas","Menlo",monospace;
+  color:var(--ink);font-size:13px;margin-top:2px;}
+
+/* ── headings ────────────────────────────────────────────────────── */
+h2{
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-weight:600;
+  font-size:17px;
+  color:var(--ink);
+  margin:36px 0 4px;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:4px;
+}
+h2 .num{
+  font-family:"Source Code Pro",monospace;
+  color:var(--accent);
+  margin-right:8px;
+  font-weight:500;
+}
+h3{
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-weight:600;font-size:14px;
+  margin:22px 0 6px;color:var(--ink-2);
+}
+p{margin:8px 0 12px;text-align:justify;}
+
+/* ── code / formula blocks ───────────────────────────────────────── */
+code,kbd,samp,.mono{
+  font-family:"Source Code Pro","Consolas","Menlo","Liberation Mono",monospace;
+  font-size:13px;
+}
+.formula{
+  background:var(--code-bg);
+  border-left:3px solid var(--ink-2);
+  padding:10px 14px;
+  margin:10px 0;
+  font-family:"Source Code Pro","Consolas",monospace;
+  font-size:13.5px;
+  line-height:1.7;
+  color:var(--ink);
+  white-space:pre;
+  overflow-x:auto;
+}
+.formula .lbl{color:var(--ink-3);font-style:italic;}
+.formula .res{color:var(--accent);font-weight:600;}
+.result{
+  display:inline-block;
+  background:var(--bg-soft);
+  border:1px solid var(--rule);
+  padding:3px 8px;
+  font-family:"Source Code Pro",monospace;
+  font-size:13px;
+  margin:0 2px;
+}
+
+/* ── tables ──────────────────────────────────────────────────────── */
+table.dat{
+  border-collapse:collapse;
+  width:100%;
+  font-size:12.5px;
+  margin:10px 0 16px;
+  border-top:1.5px solid var(--ink);
+  border-bottom:1.5px solid var(--ink);
+}
+table.dat thead th{
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-weight:600;
+  font-size:11.5px;
+  letter-spacing:0.02em;
+  color:var(--ink);
+  text-align:left;
+  padding:7px 10px;
+  border-bottom:1px solid var(--ink);
+  background:var(--bg-grid);
+}
+table.dat tbody td{
+  padding:5px 10px;
+  border-bottom:1px solid var(--rule-2);
+  font-family:"Source Code Pro",monospace;
+  color:var(--ink);
+}
+table.dat tbody tr:nth-child(odd) td{background:var(--tbl-zebra);}
+table.dat td.lbl,table.dat th.lbl{
+  font-family:"Charter","Georgia",serif;color:var(--ink-2);font-style:italic;
+}
+table.dat td.num{text-align:right;}
+table.dat caption{
+  caption-side:bottom;font-style:italic;font-size:12px;color:var(--ink-3);
+  padding-top:6px;text-align:left;
+}
+
+/* horizontal form-mirror table (matches Teslim Formu 1 layout) */
+.form-wrap{
+  margin:6px 0 10px;
+  overflow-x:auto;
+}
+table.form{
+  border-collapse:collapse;
+  width:100%;
+  min-width:680px;
+  font-size:12px;
+  border:1px solid var(--ink);
+  background:#ffffff;
+}
+table.form thead th{
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-weight:600;
+  font-size:11px;
+  color:var(--ink);
+  text-align:center;
+  vertical-align:middle;
+  padding:6px 4px;
+  border:1px solid var(--ink);
+  background:var(--bg-grid);
+  line-height:1.3;
+}
+table.form thead th .u{
+  font-family:"Charter","Georgia",serif;
+  font-style:italic;
+  font-weight:400;
+  font-size:10.5px;
+  color:var(--ink-2);
+}
+table.form tbody td{
+  padding:8px 4px;
+  border:1px solid var(--ink);
+  font-family:"Source Code Pro","Consolas",monospace;
+  font-size:12px;
+  text-align:center;
+  color:var(--ink);
+  background:#ffffff;
+}
+
+/* compact two-column table for parameter listings */
+table.params{
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px;
+  margin:6px 0 14px;
+}
+table.params td{
+  padding:4px 8px;border-bottom:1px dotted var(--rule);
+  vertical-align:top;
+}
+table.params td.k{
+  width:48%;color:var(--ink-2);
+}
+table.params td.v{
+  font-family:"Source Code Pro",monospace;text-align:right;
+}
+
+/* ── side note ───────────────────────────────────────────────────── */
+.note{
+  font-size:12.5px;
+  color:var(--ink-3);
+  border-left:2px solid var(--rule);
+  padding:4px 12px;
+  margin:8px 0 14px;
+  font-style:italic;
+}
+
+/* ── figure block ────────────────────────────────────────────────── */
+figure{margin:18px 0;}
+figcaption{
+  font-size:12px;color:var(--ink-3);font-style:italic;
+  margin-top:6px;text-align:center;
+}
+.figbox{
+  border:1px solid var(--rule);
+  background:var(--bg);
+  padding:14px;
+}
+
+/* ── SVG plan view ───────────────────────────────────────────────── */
+svg.plan{display:block;width:100%;height:auto;background:#ffffff;}
+
+/* ── data dump (coordinates) ─────────────────────────────────────── */
+.coord-wrap{
+  border:1px solid var(--rule);
+  max-height:520px;overflow:auto;margin:8px 0 12px;
+}
+table.coords{
+  border-collapse:collapse;width:100%;font-size:11.5px;
+}
+table.coords thead th{
+  position:sticky;top:0;background:var(--bg-grid);
+  font-family:"Helvetica Neue","Arial",sans-serif;font-weight:600;
+  border-bottom:1px solid var(--ink);text-align:right;
+  padding:6px 10px;font-size:11px;
+}
+table.coords thead th:first-child{text-align:center;}
+table.coords tbody td{
+  padding:3px 10px;font-family:"Source Code Pro",monospace;
+  text-align:right;border-bottom:1px solid var(--rule-2);
+}
+table.coords tbody td:first-child{text-align:center;color:var(--ink-3);}
+table.coords tbody tr.strip-2 td{background:#fafaf6;}
+table.coords tbody tr.strip-4 td{background:#fafaf6;}
+
+/* ── strip-divider in coord table ────────────────────────────────── */
+table.coords tbody tr.strip-start td{border-top:1.5px solid var(--ink-2);}
+
+/* ── footer ─────────────────────────────────────────────────────── */
+footer{
+  margin-top:48px;border-top:1px solid var(--rule);
+  padding-top:14px;font-size:11.5px;color:var(--ink-3);
+  font-family:"Helvetica Neue","Arial",sans-serif;
+}
+
+/* ── print ──────────────────────────────────────────────────────── */
+@media print{
+  .wrap{padding:24px;}
+  .coord-wrap{max-height:none;overflow:visible;}
+  h2{page-break-after:avoid;}
+  table.dat,figure,.formula{page-break-inside:avoid;}
+}
+
+/* ── leaflet OSM map ─────────────────────────────────────────────── */
+#osmap{
+  width:100%;
+  height:620px;
+  border:1px solid var(--rule);
+  background:#fafaf6;
+}
+.station-label{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  font-family:"Source Code Pro","Consolas",monospace;
+  font-size:10px;
+  font-weight:600;
+  color:#111;
+  text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.strip-label{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-size:12px;
+  font-weight:700;
+  color:#a51c30;
+  text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+  pointer-events:none;
+}
+.col-label{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  padding:0 !important;
+  font-family:"Source Code Pro","Consolas",monospace;
+  font-size:9.5px;
+  font-weight:600;
+  color:#1a3e72;
+  text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff;
+  pointer-events:none;
+}
+.leaflet-container{
+  font-family:"Helvetica Neue","Arial",sans-serif;
+  font-size:12px;
+}
+.map-toolbar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  font-family:"Helvetica Neue","Arial",sans-serif;font-size:12px;
+  margin:8px 0 6px;color:var(--ink-2);
+}
+.map-toolbar button{
+  font-family:inherit;font-size:11.5px;
+  background:#ffffff;border:1px solid var(--rule);
+  color:var(--ink);padding:4px 10px;cursor:pointer;
+  border-radius:0;
+}
+.map-toolbar button:hover{background:var(--bg-soft);}
+.map-toolbar button.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+.map-toolbar .sep{color:var(--ink-3);}
+
+/* ── nav (top right) ─────────────────────────────────────────────── */
+nav.toc{
+  border:1px solid var(--rule);
+  background:var(--bg-soft);
+  padding:10px 14px;
+  font-size:12px;
+  margin:18px 0 22px;
+  font-family:"Helvetica Neue","Arial",sans-serif;
+}
+nav.toc b{font-size:11px;letter-spacing:0.06em;color:var(--ink-3);
+  text-transform:uppercase;display:block;margin-bottom:4px;}
+nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px;}
+nav.toc li{margin:1px 0;}
+nav.toc a{color:var(--link);text-decoration:none;}
+nav.toc a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- DOC HEADER                                                       -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<div class="docheader">
+  <div class="insti">Yıldız Teknik Üniversitesi · Harita Mühendisliği Bölümü · Fotogrametri Anabilim Dalı</div>
+  <h1>Sayısal Uçuş Planı Ödevi — Hesaplama Yürüyüşü</h1>
+  <div class="sub">Koordinatör: Prof. Dr. Naci Yastıklı  ·  Grup 2 (DMC Kamera)</div>
+  <div class="meta">
+    <div><div class="k">Öğrenci</div><div class="v">Ertuğrul Kulak</div></div>
+    <div><div class="k">Öğrenci No</div><div class="v">24046607</div></div>
+    <div><div class="k">Grup No</div><div class="v">2</div></div>
+    <div><div class="k">Ödev Sıra No</div><div class="v">59</div></div>
+  </div>
+</div>
+
+<nav class="toc">
+  <b>İçindekiler</b>
+  <ol>
+    <li><a href="#s1">Proje alanı (L<sub>b</sub>, L<sub>a</sub>)</a></li>
+    <li><a href="#s2">Fotoğraf ölçeği (m<sub>r</sub>)</a></li>
+    <li><a href="#s3">Fotoğraf boyutları (s<sub>a</sub>, s<sub>b</sub>)</a></li>
+    <li><a href="#s4">Yer kapsamı ve foto alanı (A<sub>g</sub>, B<sub>g</sub>, F)</a></li>
+    <li><a href="#s5">Bellek ve çözünürlük</a></li>
+    <li><a href="#s6">Baz uzaklığı ve kolon aralığı (B, A)</a></li>
+    <li><a href="#s7">Şerit ve fotoğraf sayıları (n<sub>k</sub>, n<sub>m</sub>, n<sub>r</sub>)</a></li>
+    <li><a href="#s8">Proje toplamları ve net model alanı</a></li>
+    <li><a href="#s9">Uçuş yüksekliği, B/h, Δt, görüntü yürümesi</a></li>
+    <li><a href="#s10">Çekim noktası geometrisi (plan görünüş)</a></li>
+    <li><a href="#s11">Çekim noktası koordinat çizelgesi</a></li>
+    <li><a href="#s12">OpenStreetMap üzerinde çekim noktaları</a></li>
+  </ol>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- INPUT DATA                                                       -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2><span class="num">§0</span>Verilen Veriler</h2>
+
+<p>Tablo 2 (Grup 2)'den Sıra No 59 için atanan parametreler aşağıda
+özetlenmiştir. Proje alanı 1/1000 ölçekli pafta endeksinden 5 satır × 10 sütun
+olarak tespit edilmiştir. Pafta boyutları doğu-batı için 546 m, kuzey-güney
+için 694 m'dir. Proje alanı kuzey-batı köşesinin sağa-yukarı değerleri (504350,
+4246500) olarak verilmiştir.</p>
+
+<table class="dat">
+  <thead><tr><th>Sembol</th><th>Açıklama</th><th>Değer</th><th>Birim</th></tr></thead>
+  <tbody>
+    <tr><td class="lbl">p</td><td>Boyuna bindirme</td><td>70</td><td>%</td></tr>
+    <tr><td class="lbl">q</td><td>Yanal bindirme</td><td>23</td><td>%</td></tr>
+    <tr><td class="lbl">V</td><td>Uçuş hızı</td><td>200</td><td>km/h</td></tr>
+    <tr><td class="lbl">dt</td><td>Poz süresi</td><td>0.002</td><td>sn</td></tr>
+    <tr><td class="lbl">—</td><td>Kamera</td><td>DMC</td><td>—</td></tr>
+    <tr><td class="lbl">c</td><td>Odak uzaklığı</td><td>85</td><td>mm</td></tr>
+    <tr><td class="lbl">satır</td><td>Piksel sayısı (uçuşa dik yön)</td><td>13 824</td><td>px</td></tr>
+    <tr><td class="lbl">sütun</td><td>Piksel sayısı (uçuş yönü)</td><td>7 680</td><td>px</td></tr>
+    <tr><td class="lbl">π</td><td>Piksel boyutu</td><td>9.5</td><td>μm</td></tr>
+    <tr><td class="lbl">YÖA</td><td>Yer örnekleme aralığı</td><td>10.5</td><td>cm</td></tr>
+    <tr><td class="lbl">—</td><td>Uçuş yönü</td><td>Batı → Doğu</td><td>—</td></tr>
+    <tr><td class="lbl">NW</td><td>Proje KB köşe (X, Y)</td><td>504 350 ; 4 246 500</td><td>m</td></tr>
+    <tr><td class="lbl">—</td><td>Pafta sayısı (sütun × satır)</td><td>10 × 5</td><td>—</td></tr>
+    <tr><td class="lbl">—</td><td>Pafta boyutu (D-B × K-G)</td><td>546 × 694</td><td>m</td></tr>
+  </tbody>
+</table>
+
+<div class="note">Kamera diyagramında uçuş yönü oku DMC çerçevesinin kısa
+kenarına paralel olduğundan, sütun sayısı (7680 px) uçuş yönünde, satır sayısı
+(13824 px) uçuşa dik yönde alınmıştır. Bu yorum DMC sensörünün standart
+mapping konfigürasyonu ile de uyumludur.</div>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- §1 PROJECT AREA                                                  -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 id="s1"><span class="num">§1</span>Proje Alanı Boyutları (L<sub>b</sub>, L<sub>a</sub>)</h2>
+<p>Pafta endeksi 10 sütun × 5 satır olduğundan, doğu-batı (uçuş yönü) boyutu
+L<sub>b</sub>, kuzey-güney boyutu L<sub>a</sub> doğrudan pafta sayısı ile pafta kenar
+uzunluklarının çarpımıdır.</p>
+<div class="formula"><span class="lbl">L_b</span> = N_sütun · pafta_DB = 10 × 546 = <span class="res">5460 m</span>
+<span class="lbl">L_a</span> = N_satır · pafta_KG =  5 × 694 = <span class="res">3470 m</span></div>
+
+<!-- §2 PHOTO SCALE -->
+<h2 id="s2"><span class="num">§2</span>Fotoğraf Ölçeği (m<sub>r</sub>)</h2>
+<p>Yer örnekleme aralığının fotoğraf piksel boyutuna oranı, ölçek paydasını
+verir. Bu büyüklük, sensörün bir pikselinin yerde gördüğü uzunluk ile fotoğraf
+düzlemindeki piksel boyutu arasındaki büyütme oranıdır.</p>
+<div class="formula"><span class="lbl">m_r</span> = YÖA / π = 0.105 m / 9.5·10⁻⁶ m = <span class="res">11 052.6316</span></div>
+
+<!-- §3 PHOTO DIMENSIONS -->
+<h2 id="s3"><span class="num">§3</span>Fotoğraf Boyutları (s<sub>a</sub>, s<sub>b</sub>)</h2>
+<p>Sensörün satır ve sütun yönlerindeki piksel sayıları ile piksel boyutunun
+çarpımı, fotoğraf düzlemindeki kenar uzunluklarını verir. Uçuş yönü (b) sütun,
+uçuşa dik yön (a) satır boyunca tanımlıdır.</p>
+<div class="formula"><span class="lbl">s_a</span> = satır · π = 13 824 × 9.5 μm = 131 328 μm = <span class="res">131.328 mm</span>
+<span class="lbl">s_b</span> = sütun · π =  7 680 × 9.5 μm =  72 960 μm =  <span class="res">72.960 mm</span></div>
+
+<!-- §4 GROUND FOOTPRINT -->
+<h2 id="s4"><span class="num">§4</span>Fotoğrafın Yer Kapsamı ve Alanı (A<sub>g</sub>, B<sub>g</sub>, F)</h2>
+<p>Fotoğrafın yer üzerindeki izdüşüm kenarları, fotoğraf kenarlarının ölçek
+paydası ile çarpılmasıyla bulunur. İki bağımsız yoldan kontrol edilmiştir:
+piksel-sayısı × YÖA ve s × m<sub>r</sub>.</p>
+<div class="formula"><span class="lbl">A_g</span> = s_a · m_r = 0.131328 × 11052.6316 = <span class="res">1451.520 m</span>   (kontrol: 13824 × 0.105 = 1451.520)
+<span class="lbl">B_g</span> = s_b · m_r = 0.072960 × 11052.6316 =  <span class="res">806.400 m</span>   (kontrol:  7680 × 0.105 =  806.400)
+<span class="lbl">F</span>   = A_g · B_g = 1451.520 × 806.400 = 1 170 505.728 m² = <span class="res">117.05 hektar</span></div>
+
+<!-- §5 MEMORY + RESOLUTION -->
+<h2 id="s5"><span class="num">§5</span>Bellek ve Sayısal Çözünürlük</h2>
+<p>Renkli (24-bit RGB) bir fotoğraf, piksel başına 3 bayt bellek tutar.
+Çözünürlük, örnekleme teoremi gereği piksel boyutunun iki katının tersi
+olarak çizgi çifti/mm cinsinden ifade edilir.</p>
+<div class="formula"><span class="lbl">Bellek</span> = satır · sütun · 3 baytlık piksel
+        = 13824 × 7680 × 3 = 318 504 960 bayt
+        = 318 504 960 / 1024² = <span class="res">303.75 MB</span>
+<span class="lbl">çç/mm</span>  = 1 / (2 · π_mm) = 1 / (2 × 0.0095) = <span class="res">52.63 çç/mm</span></div>
+
+<!-- §6 B, A -->
+<h2 id="s6"><span class="num">§6</span>Baz Uzaklığı ve Kolon Aralığı (B, A)</h2>
+<p>Baz uzaklığı B, uçuş yönünde art arda iki çekim arasındaki yer
+mesafesidir ve boyuna bindirme oranı p ile s<sub>b</sub>·m<sub>r</sub> nin çarpımının
+tamamlayıcısıdır. Kolon aralığı A, yan komşu şeritler arası mesafedir ve
+yanal bindirme oranı q ile s<sub>a</sub>·m<sub>r</sub> ye göre tanımlıdır.</p>
+<div class="formula"><span class="lbl">B</span> = (1 − p/100) · B_g = 0.30 ×  806.400 = <span class="res">241.920 m</span>
+<span class="lbl">A</span> = (1 − q/100) · A_g = 0.77 × 1451.520 = <span class="res">1117.670 m</span></div>
+
+<!-- §7 STRIP COUNTS -->
+<h2 id="s7"><span class="num">§7</span>Bir Şeritteki Foto/Model Sayısı ve Şerit Sayısı (n<sub>k</sub>, n<sub>m</sub>, n<sub>r</sub>)</h2>
+<p>Bir kolondaki kare (fotoğraf) sayısı n<sub>k</sub>, proje alanı uzunluğunun baz
+uzaklığına oranına bir eklenip yukarı yuvarlanmasıyla bulunur. Model sayısı
+n<sub>m</sub>, ardışık iki fotoğrafın bir model oluşturduğu prensibinden hareketle
+n<sub>k</sub> − 1 olur. Şerit sayısı n<sub>r</sub> ise uçuşa dik proje boyutunun kolon
+aralığına oranına bir eklenip yukarı yuvarlanmasıyla bulunur.</p>
+<div class="formula"><span class="lbl">n_k</span> = L_b / B + 1 = 5460 / 241.920 + 1 = 22.5694 + 1 = <span class="res">23.5694  →  24</span>
+<span class="lbl">n_m</span> = n_k − 1                            = 22.5694         <span class="res">→  23</span>
+<span class="lbl">n_r</span> = L_a / A + 1 = 3470 / 1117.670 + 1 =  3.1047 + 1 = <span class="res"> 4.1047  →   5</span></div>
+
+<!-- §8 PROJECT TOTALS -->
+<h2 id="s8"><span class="num">§8</span>Proje Toplamları ve Net Model Alanı (N<sub>m</sub>, N<sub>r</sub>, F<sub>m</sub>)</h2>
+<p>Toplam fotoğraf sayısı, bir şeritteki yuvarlanmış foto sayısı ile şerit
+sayısının çarpımıdır. Net model alanı, baz uzaklığı ile kolon aralığının
+çarpımıdır ve ardışık iki çekimin örtüşmeleri çıkarıldıktan sonra her bir
+modele düşen net yer alanını verir.</p>
+<div class="formula"><span class="lbl">N_r</span> = n_k · n_r = 24 × 5 = <span class="res">120 fotoğraf</span>
+<span class="lbl">N_m</span> = n_m · n_r = 23 × 5 = <span class="res">115 model</span>
+<span class="lbl">F_m</span> = B · A   = 241.920 × 1117.670 = 270 386.82 m² = <span class="res">27.04 hektar</span></div>
+
+<!-- §9 FLY HEIGHT, B/h, Δt, ds -->
+<h2 id="s9"><span class="num">§9</span>Uçuş Yüksekliği, B/h, Δt, Görüntü Yürümesi</h2>
+<p>Uçuş yüksekliği h, odak uzaklığının ölçek paydası ile çarpımıdır. B/h oranı
+fotogrametrik yükseklik doğruluğunu doğrudan etkiler. İki poz arası geçen
+süre, baz uzaklığının uçuş hızına bölünmesidir. Görüntü yürümesi ds, poz
+süresi içinde aracın aldığı yer mesafesinin ölçek paydasına bölünmesidir.</p>
+<div class="formula"><span class="lbl">h</span>   = c · m_r = 0.085 × 11052.6316 = <span class="res">939.474 m</span>
+<span class="lbl">B/h</span> = 241.920 / 939.474 = <span class="res">0.2575</span>
+<span class="lbl">V</span>   = 200 km/h = 200 · 1000 / 3600 = 55.5556 m/s
+<span class="lbl">Δt</span>  = B / V = 241.920 / 55.5556 = <span class="res">4.355 sn</span>
+<span class="lbl">ds</span>  = V · dt / m_r = 55.5556 · 0.002 / 11052.6316
+     = 1.0053·10⁻⁵ m = <span class="res">10.05 μm</span>   (kontrol: V·dt·c/h = 10.05 μm ✓)</div>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- TESLİM FORMU 1 — DOLDURULMUŞ GÖRÜNÜM                             -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h3 style="margin-top:32px;">Teslim Formu 1 — Doldurulmuş</h3>
+<p>Aşağıdaki tablolar Teslim Formu 1'in yatay yerleşimini birebir izler:
+önce Uçuş Parametreleri (12 sütun), ardından Hesaplanan Parametreler üç
+yatay tablo halinde (7 + 8 + 7 = 22 değer · her biri 3 puan · toplam 66 puan).</p>
+
+<h4 style="font-family:'Helvetica Neue','Arial',sans-serif;font-weight:600;font-size:13px;margin:18px 0 6px;color:#333;">Uçuş Parametreleri</h4>
+<div class="form-wrap">
+<table class="form">
+  <thead>
+    <tr>
+      <th>Ö. Sıra<br>No</th>
+      <th>Uçuş<br>Yönü</th>
+      <th>p<br><span class="u">%</span></th>
+      <th>q<br><span class="u">%</span></th>
+      <th>V<br><span class="u">(km/h)</span></th>
+      <th>dt<br><span class="u">(sn)</span></th>
+      <th>Kamera</th>
+      <th>c<br><span class="u">mm</span></th>
+      <th>Piksel Sayısı<br><span class="u">satır</span></th>
+      <th>Piksel Sayısı<br><span class="u">sütün</span></th>
+      <th>Piksel B.<br><span class="u">μm</span></th>
+      <th>YÖA<br><span class="u">cm</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>59</td>
+      <td>Batı-D</td>
+      <td>70</td>
+      <td>23</td>
+      <td>200</td>
+      <td>0.002</td>
+      <td>DMC</td>
+      <td>85</td>
+      <td>13824</td>
+      <td>7680</td>
+      <td>9.5</td>
+      <td>10.5</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h4 style="font-family:'Helvetica Neue','Arial',sans-serif;font-weight:600;font-size:13px;margin:18px 0 6px;color:#333;">Hesaplanan Parametreler <span style="font-weight:400;color:#5a5a5a;font-size:12px;">(her bir parametre 3 puan, toplam 66 puan)</span></h4>
+
+<div class="form-wrap">
+<table class="form">
+  <thead>
+    <tr>
+      <th>Ö. Sıra<br>No</th>
+      <th>L<sub>b</sub><br><span class="u">m</span></th>
+      <th>L<sub>a</sub><br><span class="u">m</span></th>
+      <th>m<sub>r</sub></th>
+      <th>s<sub>a</sub><br><span class="u">(mm)</span></th>
+      <th>s<sub>b</sub><br><span class="u">(mm)</span></th>
+      <th>F<br><span class="u">(hektar)</span></th>
+      <th>Bellek<br><span class="u">mb</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>59</td>
+      <td>5460</td>
+      <td>3470</td>
+      <td>11052.63</td>
+      <td>131.328</td>
+      <td>72.96</td>
+      <td>117.05</td>
+      <td>303.75</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="form-wrap">
+<table class="form">
+  <thead>
+    <tr>
+      <th>çç/mm</th>
+      <th>B</th>
+      <th>A</th>
+      <th>n<sub>k</sub></th>
+      <th>yuvarlatılmış<br>n<sub>k</sub></th>
+      <th>n<sub>m</sub></th>
+      <th>yuvarlatılmış<br>n<sub>m</sub></th>
+      <th>n<sub>r</sub></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>52.63</td>
+      <td>241.92</td>
+      <td>1117.67</td>
+      <td>23.57</td>
+      <td>24</td>
+      <td>22.57</td>
+      <td>23</td>
+      <td>5</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="form-wrap">
+<table class="form">
+  <thead>
+    <tr>
+      <th>N<sub>m</sub></th>
+      <th>N<sub>r</sub></th>
+      <th>F<sub>m</sub><br><span class="u">(hektar)</span></th>
+      <th>h</th>
+      <th>B/h</th>
+      <th>Δt<br><span class="u">(saniye)</span></th>
+      <th>ds<br><span class="u">(mikron)</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>115</td>
+      <td>120</td>
+      <td>27.04</td>
+      <td>939.47</td>
+      <td>0.2575</td>
+      <td>4.35</td>
+      <td>10.05</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p class="note" style="margin-top:14px;">Birim notu: <span class="mono">Bellek</span> sütunundaki <span class="mono">mb</span> simgesi
+Megabayt birimini belirtir (24-bit RGB · 1 MB = 1024² bayt). <span class="mono">m<sub>r</sub></span> ile <span class="mono">m<sub>b</sub></span>
+fotoğraf ölçeği paydası için eşdeğer gösterimlerdir.</p>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- §10  PLAN VIEW                                                   -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 id="s10"><span class="num">§10</span>Çekim Noktası Geometrisi — Plan Görünüş</h2>
+<p>Plan görünüş üzerinde proje sınırları (kalın siyah), 1/1000 ölçekli pafta
+ızgarası (ince gri), beş uçuş şeridi (kesikli kırmızı) ve 120 çekim noktası
+(siyah daire) gösterilmiştir. Konum sistemi: X (sağa), Y (yukarı). Ölçek
+referansı sağ alt köşededir.</p>
+
+<figure class="figbox">
+<svg class="plan" viewBox="0 0 900 600" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica Neue, Arial, sans-serif">
+  <!--
+    Coordinate transform: project rectangle is 5460 × 3470 m.
+    Add a margin of 500 m N/S/E/W around so strips that extend beyond the
+    project remain visible. World rect: 503850..510310 (X), 4241530..4247000 (Y)
+    width = 6460 m, height = 5470 m  →  draw inside 800×400 plot box.
+  -->
+  <defs>
+    <pattern id="dotgrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="0" cy="0" r="0.6" fill="#cccccc"/>
+    </pattern>
+  </defs>
+
+  <!-- white background and chart frame -->
+  <rect x="0" y="0" width="900" height="600" fill="#ffffff"/>
+
+  <!-- compute group: plot inside x∈[60,860], y∈[50,510]; world Y is inverted -->
+  <g transform="translate(60,50)">
+
+    <!-- background of plot area -->
+    <rect x="0" y="0" width="800" height="460" fill="#fcfcfa" stroke="#bdbdbd" stroke-width="0.8"/>
+    <rect x="0" y="0" width="800" height="460" fill="url(#dotgrid)" opacity="0.7"/>
+
+    <!--
+      world-to-screen mapping:
+       Wx = (X - 503850) * (800 / 6460)  ;  Wy = (4247000 - Y) * (460 / 5470)
+       i.e. 1 m = 0.1238 px (X), 0.0841 px (Y).
+      Project rect (504350..509810, 4243030..4246500):
+        x_proj_l = (504350-503850)*0.1238 =  61.92
+        x_proj_r = (509810-503850)*0.1238 = 738.08
+        y_proj_t = (4247000-4246500)*0.0841 =  42.05
+        y_proj_b = (4247000-4243030)*0.0841 = 333.93
+    -->
+
+    <!-- pafta grid (10 cols x 5 rows over project rect) -->
+    <g stroke="#a8a8a8" stroke-width="0.5" fill="#fcfcf8">
+      <!-- compute each pafta -->
+      <!-- col widths = 546 m × 0.1238 = 67.616; row heights = 694 × 0.0841 = 58.377 -->
+      <!-- draw 50 paftas -->
+      <g>
+        <!-- row 0 -->
+        <rect x="61.92"  y="42.05"  width="67.62" height="58.38"/>
+        <rect x="129.54" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="197.16" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="264.78" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="332.40" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="400.02" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="467.64" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="535.26" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="602.88" y="42.05"  width="67.62" height="58.38"/>
+        <rect x="670.50" y="42.05"  width="67.62" height="58.38"/>
+        <!-- row 1 -->
+        <rect x="61.92"  y="100.43" width="67.62" height="58.38"/>
+        <rect x="129.54" y="100.43" width="67.62" height="58.38"/>
+        <rect x="197.16" y="100.43" width="67.62" height="58.38"/>
+        <rect x="264.78" y="100.43" width="67.62" height="58.38"/>
+        <rect x="332.40" y="100.43" width="67.62" height="58.38"/>
+        <rect x="400.02" y="100.43" width="67.62" height="58.38"/>
+        <rect x="467.64" y="100.43" width="67.62" height="58.38"/>
+        <rect x="535.26" y="100.43" width="67.62" height="58.38"/>
+        <rect x="602.88" y="100.43" width="67.62" height="58.38"/>
+        <rect x="670.50" y="100.43" width="67.62" height="58.38"/>
+        <!-- row 2 -->
+        <rect x="61.92"  y="158.81" width="67.62" height="58.38"/>
+        <rect x="129.54" y="158.81" width="67.62" height="58.38"/>
+        <rect x="197.16" y="158.81" width="67.62" height="58.38"/>
+        <rect x="264.78" y="158.81" width="67.62" height="58.38"/>
+        <rect x="332.40" y="158.81" width="67.62" height="58.38"/>
+        <rect x="400.02" y="158.81" width="67.62" height="58.38"/>
+        <rect x="467.64" y="158.81" width="67.62" height="58.38"/>
+        <rect x="535.26" y="158.81" width="67.62" height="58.38"/>
+        <rect x="602.88" y="158.81" width="67.62" height="58.38"/>
+        <rect x="670.50" y="158.81" width="67.62" height="58.38"/>
+        <!-- row 3 -->
+        <rect x="61.92"  y="217.19" width="67.62" height="58.38"/>
+        <rect x="129.54" y="217.19" width="67.62" height="58.38"/>
+        <rect x="197.16" y="217.19" width="67.62" height="58.38"/>
+        <rect x="264.78" y="217.19" width="67.62" height="58.38"/>
+        <rect x="332.40" y="217.19" width="67.62" height="58.38"/>
+        <rect x="400.02" y="217.19" width="67.62" height="58.38"/>
+        <rect x="467.64" y="217.19" width="67.62" height="58.38"/>
+        <rect x="535.26" y="217.19" width="67.62" height="58.38"/>
+        <rect x="602.88" y="217.19" width="67.62" height="58.38"/>
+        <rect x="670.50" y="217.19" width="67.62" height="58.38"/>
+        <!-- row 4 -->
+        <rect x="61.92"  y="275.57" width="67.62" height="58.38"/>
+        <rect x="129.54" y="275.57" width="67.62" height="58.38"/>
+        <rect x="197.16" y="275.57" width="67.62" height="58.38"/>
+        <rect x="264.78" y="275.57" width="67.62" height="58.38"/>
+        <rect x="332.40" y="275.57" width="67.62" height="58.38"/>
+        <rect x="400.02" y="275.57" width="67.62" height="58.38"/>
+        <rect x="467.64" y="275.57" width="67.62" height="58.38"/>
+        <rect x="535.26" y="275.57" width="67.62" height="58.38"/>
+        <rect x="602.88" y="275.57" width="67.62" height="58.38"/>
+        <rect x="670.50" y="275.57" width="67.62" height="58.38"/>
+      </g>
+    </g>
+
+    <!-- project boundary -->
+    <rect x="61.92" y="42.05" width="676.16" height="291.88"
+          fill="none" stroke="#111" stroke-width="1.6"/>
+
+    <!--
+      Strip lines (5 strips at A = 1117.6704 m spacing, starting at Y_north = 4246500):
+        S1: Y=4246500.00  →  y_screen = 42.05
+        S2: Y=4245382.33  →  y_screen = 42.05 + 1117.67*0.0841 = 42.05 + 93.99 = 136.04
+        S3: Y=4244264.66  →  y_screen = 230.03
+        S4: Y=4243147.00  →  y_screen = 324.01
+        S5: Y=4242029.32  →  y_screen = 417.99  (outside project)
+      X span of strip (Photo 1 to Photo 24):
+        x1 = (504350-503850)*0.1238 =  61.92
+        x24= (509914.16-503850)*0.1238 = 750.65
+    -->
+    <g stroke="#a51c30" stroke-width="0.9" stroke-dasharray="4 3" fill="none">
+      <line x1="61.92" y1="42.05"  x2="750.65" y2="42.05"/>
+      <line x1="61.92" y1="136.04" x2="750.65" y2="136.04"/>
+      <line x1="61.92" y1="230.03" x2="750.65" y2="230.03"/>
+      <line x1="61.92" y1="324.01" x2="750.65" y2="324.01"/>
+      <line x1="61.92" y1="417.99" x2="750.65" y2="417.99"/>
+    </g>
+
+    <!-- Exposure stations: 24 per strip × 5 strips. -->
+    <!-- B = 241.92 m → 29.95 px in X.
+         Photo k center: x = 61.92 + (k-1)*29.95
+         Strip y values listed above. -->
+    <g fill="#111" stroke="#111" stroke-width="0.5">
+      <!-- strip 1 y=42.05 -->
+      <g><circle cx="61.92"  cy="42.05" r="2.3"/><circle cx="91.87" cy="42.05" r="2.3"/><circle cx="121.82" cy="42.05" r="2.3"/><circle cx="151.77" cy="42.05" r="2.3"/><circle cx="181.72" cy="42.05" r="2.3"/><circle cx="211.67" cy="42.05" r="2.3"/><circle cx="241.62" cy="42.05" r="2.3"/><circle cx="271.57" cy="42.05" r="2.3"/><circle cx="301.52" cy="42.05" r="2.3"/><circle cx="331.47" cy="42.05" r="2.3"/><circle cx="361.42" cy="42.05" r="2.3"/><circle cx="391.37" cy="42.05" r="2.3"/><circle cx="421.32" cy="42.05" r="2.3"/><circle cx="451.27" cy="42.05" r="2.3"/><circle cx="481.22" cy="42.05" r="2.3"/><circle cx="511.17" cy="42.05" r="2.3"/><circle cx="541.12" cy="42.05" r="2.3"/><circle cx="571.07" cy="42.05" r="2.3"/><circle cx="601.02" cy="42.05" r="2.3"/><circle cx="630.97" cy="42.05" r="2.3"/><circle cx="660.92" cy="42.05" r="2.3"/><circle cx="690.87" cy="42.05" r="2.3"/><circle cx="720.82" cy="42.05" r="2.3"/><circle cx="750.77" cy="42.05" r="2.3"/></g>
+      <!-- strip 2 y=136.04 -->
+      <g><circle cx="61.92"  cy="136.04" r="2.3"/><circle cx="91.87" cy="136.04" r="2.3"/><circle cx="121.82" cy="136.04" r="2.3"/><circle cx="151.77" cy="136.04" r="2.3"/><circle cx="181.72" cy="136.04" r="2.3"/><circle cx="211.67" cy="136.04" r="2.3"/><circle cx="241.62" cy="136.04" r="2.3"/><circle cx="271.57" cy="136.04" r="2.3"/><circle cx="301.52" cy="136.04" r="2.3"/><circle cx="331.47" cy="136.04" r="2.3"/><circle cx="361.42" cy="136.04" r="2.3"/><circle cx="391.37" cy="136.04" r="2.3"/><circle cx="421.32" cy="136.04" r="2.3"/><circle cx="451.27" cy="136.04" r="2.3"/><circle cx="481.22" cy="136.04" r="2.3"/><circle cx="511.17" cy="136.04" r="2.3"/><circle cx="541.12" cy="136.04" r="2.3"/><circle cx="571.07" cy="136.04" r="2.3"/><circle cx="601.02" cy="136.04" r="2.3"/><circle cx="630.97" cy="136.04" r="2.3"/><circle cx="660.92" cy="136.04" r="2.3"/><circle cx="690.87" cy="136.04" r="2.3"/><circle cx="720.82" cy="136.04" r="2.3"/><circle cx="750.77" cy="136.04" r="2.3"/></g>
+      <!-- strip 3 y=230.03 -->
+      <g><circle cx="61.92"  cy="230.03" r="2.3"/><circle cx="91.87" cy="230.03" r="2.3"/><circle cx="121.82" cy="230.03" r="2.3"/><circle cx="151.77" cy="230.03" r="2.3"/><circle cx="181.72" cy="230.03" r="2.3"/><circle cx="211.67" cy="230.03" r="2.3"/><circle cx="241.62" cy="230.03" r="2.3"/><circle cx="271.57" cy="230.03" r="2.3"/><circle cx="301.52" cy="230.03" r="2.3"/><circle cx="331.47" cy="230.03" r="2.3"/><circle cx="361.42" cy="230.03" r="2.3"/><circle cx="391.37" cy="230.03" r="2.3"/><circle cx="421.32" cy="230.03" r="2.3"/><circle cx="451.27" cy="230.03" r="2.3"/><circle cx="481.22" cy="230.03" r="2.3"/><circle cx="511.17" cy="230.03" r="2.3"/><circle cx="541.12" cy="230.03" r="2.3"/><circle cx="571.07" cy="230.03" r="2.3"/><circle cx="601.02" cy="230.03" r="2.3"/><circle cx="630.97" cy="230.03" r="2.3"/><circle cx="660.92" cy="230.03" r="2.3"/><circle cx="690.87" cy="230.03" r="2.3"/><circle cx="720.82" cy="230.03" r="2.3"/><circle cx="750.77" cy="230.03" r="2.3"/></g>
+      <!-- strip 4 y=324.01 -->
+      <g><circle cx="61.92"  cy="324.01" r="2.3"/><circle cx="91.87" cy="324.01" r="2.3"/><circle cx="121.82" cy="324.01" r="2.3"/><circle cx="151.77" cy="324.01" r="2.3"/><circle cx="181.72" cy="324.01" r="2.3"/><circle cx="211.67" cy="324.01" r="2.3"/><circle cx="241.62" cy="324.01" r="2.3"/><circle cx="271.57" cy="324.01" r="2.3"/><circle cx="301.52" cy="324.01" r="2.3"/><circle cx="331.47" cy="324.01" r="2.3"/><circle cx="361.42" cy="324.01" r="2.3"/><circle cx="391.37" cy="324.01" r="2.3"/><circle cx="421.32" cy="324.01" r="2.3"/><circle cx="451.27" cy="324.01" r="2.3"/><circle cx="481.22" cy="324.01" r="2.3"/><circle cx="511.17" cy="324.01" r="2.3"/><circle cx="541.12" cy="324.01" r="2.3"/><circle cx="571.07" cy="324.01" r="2.3"/><circle cx="601.02" cy="324.01" r="2.3"/><circle cx="630.97" cy="324.01" r="2.3"/><circle cx="660.92" cy="324.01" r="2.3"/><circle cx="690.87" cy="324.01" r="2.3"/><circle cx="720.82" cy="324.01" r="2.3"/><circle cx="750.77" cy="324.01" r="2.3"/></g>
+      <!-- strip 5 y=417.99 (open ring to mark "outside project") -->
+      <g fill="#ffffff" stroke="#111" stroke-width="1.0">
+        <circle cx="61.92"  cy="417.99" r="2.3"/><circle cx="91.87" cy="417.99" r="2.3"/><circle cx="121.82" cy="417.99" r="2.3"/><circle cx="151.77" cy="417.99" r="2.3"/><circle cx="181.72" cy="417.99" r="2.3"/><circle cx="211.67" cy="417.99" r="2.3"/><circle cx="241.62" cy="417.99" r="2.3"/><circle cx="271.57" cy="417.99" r="2.3"/><circle cx="301.52" cy="417.99" r="2.3"/><circle cx="331.47" cy="417.99" r="2.3"/><circle cx="361.42" cy="417.99" r="2.3"/><circle cx="391.37" cy="417.99" r="2.3"/><circle cx="421.32" cy="417.99" r="2.3"/><circle cx="451.27" cy="417.99" r="2.3"/><circle cx="481.22" cy="417.99" r="2.3"/><circle cx="511.17" cy="417.99" r="2.3"/><circle cx="541.12" cy="417.99" r="2.3"/><circle cx="571.07" cy="417.99" r="2.3"/><circle cx="601.02" cy="417.99" r="2.3"/><circle cx="630.97" cy="417.99" r="2.3"/><circle cx="660.92" cy="417.99" r="2.3"/><circle cx="690.87" cy="417.99" r="2.3"/><circle cx="720.82" cy="417.99" r="2.3"/><circle cx="750.77" cy="417.99" r="2.3"/>
+      </g>
+    </g>
+
+    <!-- Strip labels on the left -->
+    <g font-size="9" fill="#a51c30" font-family="Source Code Pro, Consolas, monospace">
+      <text x="-3" y="45.5" text-anchor="end">S1</text>
+      <text x="-3" y="139.5" text-anchor="end">S2</text>
+      <text x="-3" y="233.5" text-anchor="end">S3</text>
+      <text x="-3" y="327.5" text-anchor="end">S4</text>
+      <text x="-3" y="421.5" text-anchor="end">S5</text>
+    </g>
+
+    <!-- X axis (sağa) ticks at project corners and intermediate -->
+    <g font-size="9" fill="#5a5a5a" font-family="Source Code Pro, Consolas, monospace">
+      <line x1="61.92" y1="333.93" x2="61.92" y2="338.93" stroke="#5a5a5a"/>
+      <text x="61.92" y="350" text-anchor="middle">504 350</text>
+      <line x1="200" y1="333.93" x2="200" y2="338.93" stroke="#5a5a5a"/>
+      <text x="200" y="350" text-anchor="middle">505 467</text>
+      <line x1="400" y1="333.93" x2="400" y2="338.93" stroke="#5a5a5a"/>
+      <text x="400" y="350" text-anchor="middle">507 081</text>
+      <line x1="600" y1="333.93" x2="600" y2="338.93" stroke="#5a5a5a"/>
+      <text x="600" y="350" text-anchor="middle">508 696</text>
+      <line x1="738.08" y1="333.93" x2="738.08" y2="338.93" stroke="#5a5a5a"/>
+      <text x="738.08" y="350" text-anchor="middle">509 810</text>
+      <line x1="750.65" y1="333.93" x2="750.65" y2="338.93" stroke="#a51c30"/>
+      <text x="755" y="360" text-anchor="start" fill="#a51c30">P24 → 509 914</text>
+    </g>
+
+    <!-- Y axis (yukarı) ticks -->
+    <g font-size="9" fill="#5a5a5a" font-family="Source Code Pro, Consolas, monospace">
+      <line x1="61.92" y1="42.05" x2="56.92" y2="42.05" stroke="#5a5a5a"/>
+      <text x="52" y="45" text-anchor="end">4 246 500</text>
+      <line x1="61.92" y1="136.04" x2="56.92" y2="136.04" stroke="#5a5a5a"/>
+      <text x="52" y="139" text-anchor="end">4 245 382</text>
+      <line x1="61.92" y1="230.03" x2="56.92" y2="230.03" stroke="#5a5a5a"/>
+      <text x="52" y="233" text-anchor="end">4 244 265</text>
+      <line x1="61.92" y1="324.01" x2="56.92" y2="324.01" stroke="#5a5a5a"/>
+      <text x="52" y="327" text-anchor="end">4 243 147</text>
+      <line x1="61.92" y1="333.93" x2="56.92" y2="333.93" stroke="#5a5a5a"/>
+      <text x="52" y="338" text-anchor="end">4 243 030</text>
+      <line x1="61.92" y1="417.99" x2="56.92" y2="417.99" stroke="#a51c30"/>
+      <text x="52" y="421" text-anchor="end" fill="#a51c30">4 242 029</text>
+    </g>
+
+    <!-- compass + flight arrow -->
+    <g font-family="Helvetica Neue, Arial, sans-serif">
+      <g transform="translate(750,395)">
+        <line x1="0" y1="20" x2="0" y2="-20" stroke="#111" stroke-width="1"/>
+        <polygon points="0,-22 -4,-12 4,-12" fill="#111"/>
+        <text x="0" y="-26" text-anchor="middle" font-size="10" font-weight="600">K</text>
+      </g>
+      <g transform="translate(700,395)">
+        <line x1="-20" y1="0" x2="20" y2="0" stroke="#a51c30" stroke-width="1.4"/>
+        <polygon points="22,0 14,-4 14,4" fill="#a51c30"/>
+        <text x="-25" y="3" text-anchor="end" font-size="9" fill="#a51c30">uçuş yönü</text>
+      </g>
+    </g>
+
+    <!-- legend -->
+    <g font-family="Helvetica Neue, Arial, sans-serif" font-size="10" fill="#333">
+      <rect x="0" y="430" width="800" height="22" fill="#ffffff" stroke="#bdbdbd" stroke-width="0.5"/>
+      <circle cx="14" cy="441" r="2.3" fill="#111"/>
+      <text x="22" y="444">çekim noktası (proje içi)</text>
+      <circle cx="180" cy="441" r="2.3" fill="#ffffff" stroke="#111" stroke-width="1"/>
+      <text x="188" y="444">çekim noktası (taşma şeridi)</text>
+      <line x1="340" y1="441" x2="358" y2="441" stroke="#a51c30" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="362" y="444">uçuş şeridi (S1–S5)</text>
+      <rect x="495" y="436" width="14" height="10" fill="#fcfcf8" stroke="#a8a8a8" stroke-width="0.5"/>
+      <text x="513" y="444">1/1000 pafta (546×694 m)</text>
+      <rect x="660" y="437" width="14" height="8" fill="none" stroke="#111" stroke-width="1.6"/>
+      <text x="678" y="444">proje sınırı</text>
+    </g>
+
+    <!-- scale bar  500 m  -->
+    <g font-family="Source Code Pro, Consolas, monospace" font-size="9" fill="#111">
+      <line x1="0"   y1="475" x2="61.92" y2="475" stroke="#111" stroke-width="1.2"/>
+      <line x1="0"   y1="472" x2="0"   y2="478" stroke="#111"/>
+      <line x1="61.92" y1="472" x2="61.92" y2="478" stroke="#111"/>
+      <text x="30" y="490" text-anchor="middle">500 m</text>
+    </g>
+  </g>
+</svg>
+<figcaption>Şekil 1 — Proje alanı plan görünüşü. 5 şerit, şerit başına 24 çekim noktası,
+toplam 120 nokta. Şerit 5 ve fotoğraf 24 (Photo 24 ve S5) projenin güneyine ve
+doğusuna taşmaktadır; bu, n<sub>r</sub> = ⌈L<sub>a</sub>/A + 1⌉ ve n<sub>k</sub> = ⌈L<sub>b</sub>/B + 1⌉
+yuvarlama kurallarının doğal sonucudur ve emniyet payı oluşturur.</figcaption>
+</figure>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- §11 COORDINATE TABLE                                             -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 id="s11"><span class="num">§11</span>Çekim Noktası Koordinatları</h2>
+<p>120 çekim noktasının koordinatları aşağıdaki çizelgededir. Numaralandırma şerit-bazlı,
+batıdan doğuya artar; her şeritte 1 → 24 sırasıyla yeniden başlamadan, 1 → 120 olarak
+süreklidir. X (sağa) ve Y (yukarı) değerleri düzlem koordinat sisteminde, Z ise uçuş
+yüksekliğidir (sabit, 939.47 m).</p>
+
+<div class="coord-wrap">
+<table class="coords">
+<thead><tr><th>No</th><th>Şerit·k</th><th>X (Sağa) m</th><th>Y (Yukarı) m</th><th>Z (m)</th></tr></thead>
+<tbody id="coordbody"></tbody>
+</table>
+</div>
+
+<script>
+(function(){
+  const NW_X=504350.0, NW_Y=4246500.0;
+  const B=241.92, A=1117.6704, h=939.4736842105263;
+  const nk=24, nr=5;
+  const body=document.getElementById('coordbody');
+  const fmt=(v,d)=>v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  let no=1;
+  for(let s=1;s<=nr;s++){
+    const Y=NW_Y-(s-1)*A;
+    for(let k=1;k<=nk;k++){
+      const X=NW_X+(k-1)*B;
+      const tr=document.createElement('tr');
+      tr.className='strip-'+s+(k===1?' strip-start':'');
+      tr.innerHTML='<td>'+no+'</td><td>S'+s+'·'+k+'</td><td>'+fmt(X,2)+'</td><td>'+fmt(Y,2)+'</td><td>'+fmt(h,2)+'</td>';
+      body.appendChild(tr); no++;
+    }
+  }
+})();
+</script>
+
+<!-- ════════════════════════════════════════════════════════════════ -->
+<!-- §12 OSM MAP                                                      -->
+<!-- ════════════════════════════════════════════════════════════════ -->
+<h2 id="s12"><span class="num">§12</span>OpenStreetMap Üzerinde Çekim Noktaları</h2>
+<p>120 çekim noktası, proje sınırı ve uçuş şeritleri OpenStreetMap altlığı üzerinde
+gösterilmiştir. Düzlem koordinatlar (X, Y) ITRF96 / UTM Bölge 36N projeksiyonu
+varsayılarak coğrafi (φ, λ) koordinatlara dönüştürülmüş ve OSM döşemeleri üzerine
+yerleştirilmiştir. Her nokta üzerinde 1–120 sıra numarası, sol kenarda S1–S5 şerit
+etiketleri, üst kenarda k1–k24 sütun indeksleri görünür.</p>
+
+<div class="map-toolbar">
+  <span>Altlık:</span>
+  <button id="btn-osm">OSM</button>
+  <button id="btn-topo">OpenTopo</button>
+  <button id="btn-sat" class="active">Uydu (Esri)</button>
+  <span class="sep">|</span>
+  <button id="btn-labels-on" class="active">Numaralar açık</button>
+  <button id="btn-labels-off">Numaralar kapalı</button>
+  <span class="sep">|</span>
+  <button id="btn-fit">Sığdır</button>
+</div>
+
+<div id="osmap"></div>
+
+<figcaption style="margin-top:8px;">Şekil 2 — Çekim noktalarının coğrafi yerleşimi.
+Şerit 5 noktaları proje sınırının güneyinde, k24 sütunu ise doğu sınırının dışında
+kalır (açık halkalar). Projeksiyon: UTM 36N → WGS-84.</figcaption>
+
+<script>
+(function(){
+  function init(){
+    if(typeof L==='undefined'){ setTimeout(init,120); return; }
+
+    const NW={lat:38.366668, lon:33.049795};
+    const NE={lat:38.366624, lon:33.112296};
+    const SE={lat:38.335352, lon:33.112248};
+    const SW={lat:38.335395, lon:33.049773};
+    const NW_X=504350.0, NE_X=509810.0;
+    const NW_Y=4246500.0, SW_Y=4243030.0;
+    const B=241.92, A=1117.6704;
+    const nk=24, nr=5;
+
+    function utm2ll(X,Y){
+      const u=(X-NW_X)/(NE_X-NW_X);
+      const v=(NW_Y-Y)/(NW_Y-SW_Y);
+      const lat=NW.lat*(1-u)*(1-v)+NE.lat*u*(1-v)+SW.lat*(1-u)*v+SE.lat*u*v;
+      const lon=NW.lon*(1-u)*(1-v)+NE.lon*u*(1-v)+SW.lon*(1-u)*v+SE.lon*u*v;
+      return [lat,lon];
+    }
+
+    const stations=[];
+    let no=1;
+    for(let s=1;s<=nr;s++){
+      const Y=NW_Y-(s-1)*A;
+      for(let k=1;k<=nk;k++){
+        const X=NW_X+(k-1)*B;
+        const [lat,lon]=utm2ll(X,Y);
+        stations.push({no,s,k,X,Y,lat,lon});
+        no++;
+      }
+    }
+
+    const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {maxZoom:19, attribution:'© OpenStreetMap contributors'});
+    const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+      {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA)'});
+    const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {maxZoom:19, attribution:'Tiles © Esri'});
+
+    const map=L.map('osmap',{center:[38.351,33.081], zoom:14, layers:[sat]});
+
+    L.polygon([[NW.lat,NW.lon],[NE.lat,NE.lon],[SE.lat,SE.lon],[SW.lat,SW.lon]],
+      {color:'#111', weight:2, fill:false}).addTo(map)
+      .bindTooltip('Proje sınırı (5460 × 3470 m)',{sticky:true});
+
+    const paftaGrid=L.layerGroup();
+    for(let c=0;c<=10;c++){
+      const u=c/10;
+      const top=[NW.lat*(1-u)+NE.lat*u, NW.lon*(1-u)+NE.lon*u];
+      const bot=[SW.lat*(1-u)+SE.lat*u, SW.lon*(1-u)+SE.lon*u];
+      L.polyline([top,bot],{color:'#999', weight:0.6, opacity:0.7}).addTo(paftaGrid);
+    }
+    for(let r=0;r<=5;r++){
+      const v=r/5;
+      const lf=[NW.lat*(1-v)+SW.lat*v, NW.lon*(1-v)+SW.lon*v];
+      const rt=[NE.lat*(1-v)+SE.lat*v, NE.lon*(1-v)+SE.lon*v];
+      L.polyline([lf,rt],{color:'#999', weight:0.6, opacity:0.7}).addTo(paftaGrid);
+    }
+    paftaGrid.addTo(map);
+
+    const flightLines=L.layerGroup();
+    for(let s=1;s<=nr;s++){
+      const pts=stations.filter(p=>p.s===s).map(p=>[p.lat,p.lon]);
+      L.polyline(pts,{color:'#a51c30', weight:1.4, opacity:0.9, dashArray:'5 4'}).addTo(flightLines);
+    }
+    flightLines.addTo(map);
+
+    const markerLayer=L.layerGroup();
+    const labelLayer=L.layerGroup();
+    stations.forEach(p=>{
+      const overflow=(p.k===nk)||(p.s===nr);
+      const m=L.circleMarker([p.lat,p.lon],{
+        radius:4.2, color:'#111', weight:1.0,
+        fillColor: overflow?'#ffffff':'#111',
+        fillOpacity: overflow?1:0.95
+      });
+      m.bindTooltip(
+        '<b>Nokta '+p.no+'</b><br>S'+p.s+' · k'+p.k+
+        '<br>X = '+p.X.toFixed(2)+' m'+
+        '<br>Y = '+p.Y.toFixed(2)+' m'+
+        '<br>φ = '+p.lat.toFixed(6)+'°'+
+        '<br>λ = '+p.lon.toFixed(6)+'°',
+        {direction:'top', offset:[0,-4]}
+      );
+      m.addTo(markerLayer);
+
+      const lbl=L.marker([p.lat,p.lon],{
+        icon:L.divIcon({className:'station-label', html:String(p.no), iconSize:null, iconAnchor:[-5,14]}),
+        interactive:false
+      });
+      lbl.addTo(labelLayer);
+    });
+    markerLayer.addTo(map);
+    labelLayer.addTo(map);
+
+    const stripLabels=L.layerGroup();
+    for(let s=1;s<=nr;s++){
+      const Y=NW_Y-(s-1)*A;
+      const [lat,lon]=utm2ll(NW_X-220, Y);
+      L.marker([lat,lon],{
+        icon:L.divIcon({className:'strip-label', html:'S'+s, iconSize:null, iconAnchor:[12,7]}),
+        interactive:false
+      }).addTo(stripLabels);
+    }
+    stripLabels.addTo(map);
+
+    const colLabels=L.layerGroup();
+    for(let k=1;k<=nk;k++){
+      const X=NW_X+(k-1)*B;
+      const [lat,lon]=utm2ll(X, NW_Y+180);
+      L.marker([lat,lon],{
+        icon:L.divIcon({className:'col-label', html:'k'+k, iconSize:null, iconAnchor:[7,8]}),
+        interactive:false
+      }).addTo(colLabels);
+    }
+    colLabels.addTo(map);
+
+    L.control.scale({metric:true, imperial:false, maxWidth:160}).addTo(map);
+
+    function fitAll(){
+      const all=stations.map(p=>[p.lat,p.lon]).concat(
+        [[NW.lat,NW.lon],[NE.lat,NE.lon],[SE.lat,SE.lon],[SW.lat,SW.lon]]);
+      map.fitBounds(all,{padding:[36,36]});
+    }
+    fitAll();
+
+    function setLayer(active){
+      [osm,topo,sat].forEach(l=>{ if(map.hasLayer(l)) map.removeLayer(l); });
+      active.addTo(map); active.bringToBack();
+    }
+    const tabs=['btn-osm','btn-topo','btn-sat'];
+    document.getElementById('btn-osm').onclick=e=>{setLayer(osm); tabs.forEach(id=>document.getElementById(id).classList.remove('active')); e.target.classList.add('active');};
+    document.getElementById('btn-topo').onclick=e=>{setLayer(topo); tabs.forEach(id=>document.getElementById(id).classList.remove('active')); e.target.classList.add('active');};
+    document.getElementById('btn-sat').onclick=e=>{setLayer(sat); tabs.forEach(id=>document.getElementById(id).classList.remove('active')); e.target.classList.add('active');};
+    document.getElementById('btn-labels-on').onclick=e=>{
+      if(!map.hasLayer(labelLayer))  labelLayer.addTo(map);
+      if(!map.hasLayer(stripLabels)) stripLabels.addTo(map);
+      if(!map.hasLayer(colLabels))   colLabels.addTo(map);
+      document.getElementById('btn-labels-off').classList.remove('active');
+      e.target.classList.add('active');
+    };
+    document.getElementById('btn-labels-off').onclick=e=>{
+      if(map.hasLayer(labelLayer))   map.removeLayer(labelLayer);
+      if(map.hasLayer(stripLabels))  map.removeLayer(stripLabels);
+      if(map.hasLayer(colLabels))    map.removeLayer(colLabels);
+      document.getElementById('btn-labels-on').classList.remove('active');
+      e.target.classList.add('active');
+    };
+    document.getElementById('btn-fit').onclick=fitAll;
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+
+</div>
+</body>
+</html>
